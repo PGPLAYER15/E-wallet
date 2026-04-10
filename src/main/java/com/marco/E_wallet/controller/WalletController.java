@@ -42,4 +42,9 @@ public class WalletController {
         return ResponseEntity.ok("Withdraw of money completed succesfully");
     }
 
+    @GetMapping("/all")
+    public ResponseEntity<?> getAllWallets() {
+        return ResponseEntity.ok(walletService.getAllWallets());
+    }
+
 }

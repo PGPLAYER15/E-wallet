@@ -1,4 +1,4 @@
-package com.marco.E_wallet.exceptions;
+package com.marco.E_wallet.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -12,15 +12,15 @@ import java.time.Instant;
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(Exception.class)
-    public ProblemDetail handleAllUncauthErrors (
+    public ProblemDetail handleAllUncaughtErrors(
             Exception ex
     ) {
         logger.error("Error not controlled detected ",ex);
 
         return buildProblemDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR,
-                "Server Error Intern",
-                "Insperate Error ocurred in E-wallet. Try Again later."
+                "Server Error Internal",
+                "Unexpected Error ocurred in E-wallet. Try Again later."
         );
     }
 
@@ -34,5 +34,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         pd.setProperty("timestamp", Instant.now());
         pd.setProperty("developer_contact","xg@mail.com");
         return pd;
+    }
+
+    @ExceptionHandler(InsufficientFundsException.class)
+    public ProblemDetail handleInsufficientFundsException(
+            Exception ex
+    ) {
+        return buildProblemDetail(
+                HttpStatus.CONFLICT,
+                "Insufficient Funds",
+                ex.getMessage()
+        );
     }
 }

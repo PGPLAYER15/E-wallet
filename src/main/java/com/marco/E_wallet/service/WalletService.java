@@ -1,6 +1,8 @@
 package com.marco.E_wallet.service;
 
-import com.marco.E_wallet.exceptions.InsufficientFundsException;
+import com.marco.E_wallet.dto.WalletResponse;
+import com.marco.E_wallet.exception.InsufficientFundsException;
+import com.marco.E_wallet.exception.ResourceNotFoundException;
 import com.marco.E_wallet.model.Transaction;
 import com.marco.E_wallet.model.Wallet;
 import com.marco.E_wallet.repository.TransactionRepository;
@@ -10,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -17,6 +20,16 @@ public class WalletService {
 
     private final WalletRepository walletRepository;
     private final TransactionRepository transactionRepository;
+
+    public List<WalletResponse> getAllWallets() {
+        List<Wallet> wallets = walletRepository.findAllWithUser();
+
+        return wallets.stream().map(wallet -> new WalletResponse(
+                wallet.getId(),
+                wallet.getUser().getEmail(),
+                wallet.getBalance()
+        )).toList();
+    }
 
     @Transactional
     public void transferFunds(Long sourceWalletId , Long destinationWalletId , BigDecimal amount) {
@@ -32,7 +45,7 @@ public class WalletService {
                 .orElseThrow(()-> new RuntimeException("destination wallet not found"));
 
         if( amount.compareTo(sourceWallet.getBalance()) > 0 ) {
-            throw new InsufficientFundsException();
+            throw new InsufficientFundsException("You must have enough money");
         }
 
         sourceWallet.setBalance(sourceWallet.getBalance().subtract(amount));
@@ -79,12 +92,12 @@ public class WalletService {
         }
 
         Wallet Wallet = walletRepository.findById(WalletId)
-                .orElseThrow(()-> new RuntimeException("Source wallet not found"));
+                .orElseThrow(()-> new ResourceNotFoundException("Source wallet not found"));
 
         BigDecimal balance = Wallet.getBalance();
 
         if( amount.compareTo(balance) > 0 ) {
-            throw new InsufficientFundsException();
+            throw new InsufficientFundsException("You must have enough money");
         }
 
         Wallet.setBalance(Wallet.getBalance().subtract(amount));
